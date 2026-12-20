@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A smart, local-first Exam Preparation Planner built with HTML5, CSS3, and Vanilla JavaScript. Generate personalised study timetables, track syllabus progress, and stay focused.">
+  <title>Exam Preparation Planner</title>
+
+  <!-- Inline SVG favicon so local servers and GitHub Pages never log a 404 -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 11h14M9 16h10M9 21h7' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"
+  >
+
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile/tablet drawer backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-header">
+        <a href="#dashboard" class="brand" data-nav-link="dashboard" aria-label="Exam Preparation Planner Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+              <path d="M8 7h8"></path>
+              <path d="M8 11h6"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">ExamPlanner</span>
+            <span class="brand-tag">Smart Study OS</span>
+          </span>
+        </a>
+
+        <button
+          type="button"
+          id="sidebar-close-btn"
+          class="icon-btn sidebar-close-btn"
+          aria-label="Close navigation menu"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Workspace sections">
+        <p class="nav-section-label">Workspace</p>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item is-active" data-nav="dashboard" aria-current="page">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="7" height="9" x="3" y="3" rx="1"></rect>
+                <rect width="7" height="5" x="14" y="3" rx="1"></rect>
+                <rect width="7" height="9" x="14" y="12" rx="1"></rect>
+                <rect width="7" height="5" x="3" y="16" rx="1"></rect>
+              </svg>
+              <span>Dashboard</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="subjects">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+              <span>Subjects</span>
+              <span class="nav-count" id="nav-count-subjects">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="exams">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 6v6l4 2"></path>
+              </svg>
+              <span>Exams</span>
+              <span class="nav-count" id="nav-count-exams">0</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="timetable">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                <path d="M16 2v4"></path>
+                <path d="M8 2v4"></path>
+                <path d="M3 10h18"></path>
+              </svg>
+              <span>Timetable</span>
+            </button>
+          </li>
+        </ul>
+
+        <p class="nav-section-label nav-section-spaced">Insights &amp; Focus</p>
+        <ul class="nav-list">
+          <li>
+            <button type="button" class="nav-item" data-nav="progress">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3v18h18"></path>
+                <path d="m19 9-5 5-4-4-3 3"></path>
+              </svg>
+              <span>Progress</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="timer">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 2h4"></path>
+                <path d="m12 14 3-3"></path>
+                <circle cx="12" cy="14" r="8"></circle>
+              </svg>
+              <span>Study Timer</span>
+              <span class="nav-timer-dot" id="nav-timer-indicator" hidden aria-label="Timer running"></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="ai">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"></path>
+              </svg>
+              <span>AI Assistant</span>
+              <span class="nav-count" id="nav-ai-status">Off</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="nav-item" data-nav="settings">
+              <svg class="nav-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+              <span>Settings</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-streak-card">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <p class="phase-title" id="sidebar-streak-text">0 day streak</p>
+            <p class="phase-subtitle" id="sidebar-storage-note">Auto-saved locally</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="theme-toggle-btn"
+          class="theme-toggle-btn"
+          aria-pressed="false"
+          aria-label="Toggle dark and light theme"
+        >
+          <span class="theme-toggle-label">
+            <svg id="theme-icon-sun" class="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path>
+              <path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path>
+              <path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path>
+              <path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path>
+              <path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg id="theme-icon-moon" class="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span id="theme-label-text">Dark mode</span>
+          </span>
+          <span class="theme-shortcut" aria-hidden="true">Theme</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            type="button"
+            id="sidebar-open-btn"
+            class="icon-btn mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="app-sidebar"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" x2="20" y1="6" y2="6"></line>
+              <line x1="4" x2="20" y1="12" y2="12"></line>
+              <line x1="4" x2="20" y1="18" y2="18"></line>
+            </svg>
+          </button>
+
+          <div>
+            <h1 id="view-title" class="page-title">Dashboard</h1>
+            <p id="current-date" class="page-subtitle">Loading date...</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="badge badge-neutral" id="storage-status-badge">LocalStorage</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="topbar-add-subject-btn">+ Subject</button>
+          <button type="button" class="btn btn-primary btn-sm" id="topbar-generate-btn">Generate Plan</button>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <!-- Corrupted storage recovery notice -->
+        <div id="storage-warning-banner" class="alert-banner alert-warning" hidden>
+          <span>Saved browser data was corrupted and has been safely reset to a clean state.</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="dismiss-storage-warning-btn">Dismiss</button>
+        </div>
+
+        <!-- ================================================================
+             VIEW 1: DASHBOARD
+             ================================================================ -->
+        <section class="view-section is-active" data-view="dashboard" aria-label="Dashboard">
+          <div id="dashboard-root"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: SUBJECTS
+             ================================================================ -->
+        <section class="view-section" data-view="subjects" aria-label="Subject Management" hidden>
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Subjects &amp; Syllabus</h2>
+              <p class="section-subtext">Organise your subjects into modules and topics with difficulty, priority, and estimated study time.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-primary" id="add-subject-btn">+ Add Subject</button>
+            </div>
+          </div>
+          <div id="subjects-root"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: EXAMINATIONS
+             ================================================================ -->
+        <section class="view-section" data-view="exams" aria-label="Examination Management" hidden>
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Examinations &amp; Countdowns</h2>
+              <p class="section-subtext">Track upcoming exams, link them to subjects, and monitor days remaining accurately.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-primary" id="add-exam-btn">+ Add Examination</button>
+            </div>
+          </div>
+          <div id="exams-root"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 4: SMART TIMETABLE
+             ================================================================ -->
+        <section class="view-section" data-view="timetable" aria-label="Smart Timetable Generator" hidden>
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Smart Timetable Generator</h2>
+              <p class="section-subtext">A deterministic, local scheduling engine that prioritises hard, urgent, and incomplete topics within your daily hours.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-secondary" id="timetable-ai-tips-btn">AI Study Tips</button>
+              <button type="button" class="btn btn-secondary" id="toggle-generator-config-btn">Configure Plan</button>
+              <button type="button" class="btn btn-primary" id="quick-regenerate-btn">Regenerate</button>
+            </div>
+          </div>
+
+          <div id="timetable-generator-panel" class="panel-card generator-panel">
+            <form id="timetable-form" novalidate>
+              <div class="form-grid form-grid-3">
+                <div class="form-field">
+                  <label for="gen-target-date">Target Examination Date</label>
+                  <input type="date" id="gen-target-date" name="targetDate" required>
+                </div>
+                <div class="form-field">
+                  <label for="gen-daily-hours">Available Study Hours / Day</label>
+                  <input type="number" id="gen-daily-hours" name="dailyHours" min="0.5" max="16" step="0.5" required>
+                </div>
+                <div class="form-field">
+                  <label for="gen-start-time">Preferred Start Time</label>
+                  <input type="time" id="gen-start-time" name="startTime" required>
+                </div>
+                <div class="form-field">
+                  <label for="gen-break-mins">Break Duration (minutes)</label>
+                  <input type="number" id="gen-break-mins" name="breakMinutes" min="0" max="60" step="5" required>
+                </div>
+                <div class="form-field">
+                  <label for="gen-break-every">Break After Every (minutes)</label>
+                  <input type="number" id="gen-break-every" name="breakEveryMinutes" min="20" max="180" step="5" required>
+                </div>
+                <div class="form-field">
+                  <label for="gen-revision-ratio">Final Revision Reserve</label>
+                  <select id="gen-revision-ratio" name="revisionReserveRatio">
+                    <option value="0">None (0%)</option>
+                    <option value="0.1">Light (10% of days)</option>
+                    <option value="0.2" selected>Balanced (20% of days)</option>
+                    <option value="0.3">Heavy (30% of days)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="generator-options-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="gen-include-revision" name="includeRevision" checked>
+                  <span>Include spaced revision &amp; final revision sessions</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="gen-preserve-completed" name="preserveCompleted" checked>
+                  <span>Keep already completed sessions locked</span>
+                </label>
+              </div>
+
+              <div class="form-field">
+                <span class="field-label-text">Subjects to Include</span>
+                <div id="gen-subjects-list" class="checkbox-chip-grid"></div>
+              </div>
+
+              <p id="gen-form-error" class="form-error" role="alert" hidden></p>
+
+              <div class="form-actions-row">
+                <p class="form-hint">Priority score = Topic priority + Topic difficulty + Subject difficulty + Low confidence gap + Exam urgency.</p>
+                <button type="submit" class="btn btn-primary">Generate Smart Timetable</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="timetable-root"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 5: PROGRESS TRACKING
+             ================================================================ -->
+        <section class="view-section" data-view="progress" aria-label="Progress Tracking" hidden>
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Progress &amp; Study Analytics</h2>
+              <p class="section-subtext">Real-time completion statistics calculated directly from your subjects, timetable sessions, and timer logs.</p>
+            </div>
+          </div>
+          <div id="progress-root"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 6: STUDY TIMER
+             ================================================================ -->
+        <section class="view-section" data-view="timer" aria-label="Study Timer" hidden>
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Focus &amp; Break Timer</h2>
+              <p class="section-subtext">Uses accurate system timestamps so your countdown stays precise even in background tabs.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="timer-notify-btn">Enable Notifications</button>
+            </div>
+          </div>
+          <div id="timer-root"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 7: AI STUDY ASSISTANT (Optional Static Gemini BYOK)
+             ================================================================ -->
+        <section class="view-section" data-view="ai" aria-label="AI Study Assistant" hidden>
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">AI Study Assistant</h2>
+              <p class="section-subtext">Powered directly by your own Google Gemini API key stored locally in this browser. Context-aware using your exams, subjects, and timetable.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="ai-tips-quick-btn">Study Strategy</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="ai-clear-chat-btn">Clear Chat</button>
+            </div>
+          </div>
+          <div id="ai-root"></div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 8: SETTINGS
+             ================================================================ -->
+        <section class="view-section" data-view="settings" aria-label="Settings" hidden>
+          <div class="section-toolbar">
+            <div>
+              <h2 class="section-heading">Settings &amp; Data Backup</h2>
+              <p class="section-subtext">Customise your study defaults, theme appearance, and manage your local browser data.</p>
+            </div>
+          </div>
+          <div id="settings-root"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Reusable Accessible Modal Dialog -->
+  <div id="app-modal-backdrop" class="modal-backdrop" hidden>
+    <div id="app-modal" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Modal</h3>
+        <button type="button" id="modal-close-btn" class="icon-btn" aria-label="Close dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Scripts in strict dependency order using relative paths (file:// & GitHub Pages compatible) -->
+  <script src="./js/utils.js" defer></script>
+  <script src="./js/storage.js" defer></script>
+  <script src="./js/planner.js" defer></script>
+  <script src="./js/timer.js" defer></script>
+  <script src="./js/ai.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
